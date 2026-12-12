@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tractor Explorer — TractorHub</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="app-navbar"></div>
+    <main class="container section">
+        <div class="section-header">
+            <h1 class="section-title">Tractor Explorer</h1>
+            <a href="/frontend/pages/compare.html" class="btn btn-primary btn-sm">Compare Models</a>
+        </div>
+        <div class="card" style="margin-bottom:1.5rem;">
+            <form id="filter-form" class="grid grid-4">
+                <input type="text" id="f-search" class="form-control" placeholder="Search model..." />
+                <select id="f-drive" class="form-control">
+                    <option value="">All Drive Types</option>
+                    <option value="2WD">2WD</option>
+                    <option value="4WD">4WD</option>
+                </select>
+                <select id="f-sort" class="form-control">
+                    <option value="name">Sort: A-Z</option>
+                    <option value="hp_desc">HP: High to Low</option>
+                    <option value="hp_asc">HP: Low to High</option>
+                    <option value="price_asc">Price: Low to High</option>
+                    <option value="price_desc">Price: High to Low</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+            </form>
+        </div>
+        <div id="models-grid" class="grid grid-3">
+            <div class="loading-state">Loading...</div>
+        </div>
+    </main>
+    <div id="app-footer"></div>
+    <script type="module">
+        import { renderNavbar } from "/frontend/js/components/navbar.js";
+        import { renderFooter } from "/frontend/js/components/footer.js";
+        import { apiRequest } from "/frontend/js/core/api.js";
+
+        await renderNavbar("tractors");
+        renderFooter();
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("search")) document.getElementById("f-search").value = params.get("search");
+
+        async function loadModels() {
+            const el = document.getElementById("models-grid");
+            const q = new URLSearchParams({
+                search: document.getElementById("f-search").value.trim(),
+                drive_type: document.getElementById("f-drive").value,
+                sort_by: document.getElementById("f-sort").value,
+            });
+            try {
+                const res = await apiRequest(`/tractors/models?${q.toString()}`);
+                if (!res.items.length) {
+                    el.innerHTML = `<div class="empty-state">No tractor models found.</div>`;
+                    return;
+                }
+                el.innerHTML = res.items.map((m) => `
+                    <div class="card">
+                        <span class="badge">${m.horsepower} HP &bull; ${m.drive_type}</span>
+                        <h3 style="margin-top:0.5rem;">${m.name}</h3>
+                        <p style="font-size:0.88rem; color:var(--text-muted); margin:0.4rem 0;">${m.summary || ""}</p>
+                        <div style="font-weight:700; color:var(--primary); margin-bottom:0.75rem;">
+                            ${m.price_min_inr ? `₹${Number(m.price_min_inr).toLocaleString("en-IN")}+` : "Price on request"}
+                        </div>
+                        <a href="/frontend/pages/tractor-detail.html?id=${m.id}" class="btn btn-outline btn-sm">View Specs</a>
+                    </div>
+                `).join("");
+            } catch {
+                el.innerHTML = `<div class="error-state">Could not load tractor models.</div>`;
+            }
+        }
+
+        document.getElementById("filter-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            loadModels();
+        });
+        loadModels();
+    </script>
+</body>
+</html>

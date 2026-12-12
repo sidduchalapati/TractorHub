@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Real-Time Chat — TractorHub</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="app-navbar"></div>
+    <main class="container section">
+        <h1 class="section-title" style="margin-bottom:1rem;">Real-Time Chat</h1>
+        <div id="chat-container" class="card">
+            <div class="empty-state">Sign in to view and send real-time messages.</div>
+        </div>
+    </main>
+    <div id="app-footer"></div>
+    <script type="module">
+        import { renderNavbar } from "/frontend/js/components/navbar.js";
+        import { renderFooter } from "/frontend/js/components/footer.js";
+        import { getSupabase } from "/frontend/js/core/supabase.js";
+        import { apiRequest } from "/frontend/js/core/api.js";
+
+        await renderNavbar("chat");
+        renderFooter();
+
+        const sb = getSupabase();
+        const el = document.getElementById("chat-container");
+        if (sb) {
+            const { data } = await sb.auth.getUser();
+            if (data?.user) {
+                try {
+                    const res = await apiRequest("/chat/conversations");
+                    el.innerHTML = res.items.length
+                        ? res.items.map((c) => `<div style="padding:0.75rem; border-bottom:1px solid var(--border-color);">Conversation #${c.conversation_id} (${c.conversations?.context_type || "general"})</div>`).join("")
+                        : `<div class="empty-state">No conversations yet.</div>`;
+                } catch {
+                    el.innerHTML = `<div class="error-state">Could not load conversations.</div>`;
+                }
+            }
+        }
+    </script>
+</body>
+</html>

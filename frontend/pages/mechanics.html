@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mechanics & Service Centres — TractorHub</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="app-navbar"></div>
+    <main class="container section">
+        <h1 class="section-title" style="margin-bottom:1rem;">Mechanics &amp; Service Centres</h1>
+        <div id="mechanics-grid" class="grid grid-3"><div class="loading-state">Loading...</div></div>
+    </main>
+    <div id="app-footer"></div>
+    <script type="module">
+        import { renderNavbar } from "/frontend/js/components/navbar.js";
+        import { renderFooter } from "/frontend/js/components/footer.js";
+        import { apiRequest } from "/frontend/js/core/api.js";
+
+        await renderNavbar("mechanics");
+        renderFooter();
+
+        const el = document.getElementById("mechanics-grid");
+        try {
+            const res = await apiRequest("/mechanics");
+            if (!res.items.length) {
+                el.innerHTML = `<div class="empty-state">No mechanics registered yet.</div>`;
+            } else {
+                el.innerHTML = res.items.map((m) => `
+                    <div class="card">
+                        <h3>${m.business_name}</h3>
+                        <p style="font-size:0.88rem; color:var(--text-muted);">${m.district}, ${m.state}</p>
+                        <p style="font-size:0.85rem; margin-top:0.4rem;">${m.repair_description || ""}</p>
+                    </div>`).join("");
+            }
+        } catch {
+            el.innerHTML = `<div class="error-state">Could not load mechanics.</div>`;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Equipment Marketplace — TractorHub</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="app-navbar"></div>
+    <main class="container section">
+        <h1 class="section-title" style="margin-bottom:1rem;">Agricultural Equipment Marketplace</h1>
+        <div id="eq-grid" class="grid grid-3"><div class="loading-state">Loading...</div></div>
+    </main>
+    <div id="app-footer"></div>
+    <script type="module">
+        import { renderNavbar } from "/frontend/js/components/navbar.js";
+        import { renderFooter } from "/frontend/js/components/footer.js";
+        import { apiRequest } from "/frontend/js/core/api.js";
+
+        await renderNavbar("equipment");
+        renderFooter();
+
+        const el = document.getElementById("eq-grid");
+        try {
+            const res = await apiRequest("/equipment/listings");
+            if (!res.items.length) {
+                el.innerHTML = `<div class="empty-state">No equipment listings yet.</div>`;
+            } else {
+                el.innerHTML = res.items.map((item) => `
+                    <div class="card">
+                        <span class="badge">${item.equipment_categories?.name || "Equipment"}</span>
+                        <h3 style="margin-top:0.5rem;">${item.title}</h3>
+                        <p style="font-size:0.88rem; color:var(--text-muted);">${item.district}, ${item.state}</p>
+                        <div style="font-weight:700; color:var(--primary); margin-top:0.5rem;">₹${Number(item.asking_price_inr).toLocaleString("en-IN")}</div>
+                    </div>`).join("");
+            }
+        } catch {
+            el.innerHTML = `<div class="error-state">Could not load equipment listings.</div>`;
+        }
+    </script>
+</body>
+</html>

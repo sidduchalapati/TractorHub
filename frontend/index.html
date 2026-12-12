@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TractorHub — One Platform. Everything About Tractors.</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+    <div id="app-navbar"></div>
+
+    <section class="hero">
+        <div class="container">
+            <h1 data-i18n="hero_title">One Platform. Everything About Tractors.</h1>
+            <p data-i18n="hero_subtitle">Explore tractor models, compare specs, buy & sell tractors and implements,
+                connect with verified dealers & mechanics across India.</p>
+            <form id="hero-search-form" style="max-width:600px; margin:0 auto; display:flex; gap:0.5rem;">
+                <input type="text" id="hero-search-input" class="form-control"
+                    data-i18n-placeholder="search_placeholder" placeholder="Search tractor brand, model, or HP..." />
+                <button type="submit" class="btn btn-primary" style="background:#d97706;"
+                    data-i18n="btn_search">Search</button>
+            </form>
+        </div>
+    </section>
+
+    <main class="container">
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title" data-i18n="section_popular_brands">Popular Tractor Brands</h2>
+                <a href="/frontend/pages/tractors.html" class="btn btn-outline btn-sm">View All</a>
+            </div>
+            <div id="brands-grid" class="grid grid-4">
+                <div class="loading-state" data-i18n="loading">Loading...</div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title" data-i18n="section_featured_tractors">Featured Tractor Models</h2>
+                <a href="/frontend/pages/compare.html" class="btn btn-outline btn-sm">Compare Tractors</a>
+            </div>
+            <div id="featured-tractors-grid" class="grid grid-3">
+                <div class="loading-state" data-i18n="loading">Loading...</div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title" data-i18n="section_latest_listings">Latest Tractor Listings</h2>
+                <a href="/frontend/pages/marketplace.html" class="btn btn-outline btn-sm">Browse Marketplace</a>
+            </div>
+            <div id="latest-listings-grid" class="grid grid-3">
+                <div class="loading-state" data-i18n="loading">Loading...</div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title" data-i18n="section_why">Why Choose TractorHub</h2>
+            </div>
+            <div class="grid grid-3">
+                <div class="card">
+                    <h3>Verified Specifications</h3>
+                    <p style="color:var(--text-muted); margin-top:0.4rem;">Transparent tractor specs with clear
+                        verification status and side-by-side comparison.</p>
+                </div>
+                <div class="card">
+                    <h3>Direct Real-Time Chat</h3>
+                    <p style="color:var(--text-muted); margin-top:0.4rem;">Message sellers, dealers, and mechanics
+                        directly with built-in real-time chat.</p>
+                </div>
+                <div class="card">
+                    <h3>English &amp; Telugu</h3>
+                    <p style="color:var(--text-muted); margin-top:0.4rem;">Built for Indian farmers with full English
+                        and Telugu language support.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="app-footer"></div>
+
+    <script src="/frontend/config.js"></script>
+    <script type="module" src="/frontend/js/pages/home.js"></script>
+</body>
+
+</html>

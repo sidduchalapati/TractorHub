@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register — TractorHub</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="app-navbar"></div>
+    <main class="container section" style="max-width:540px;">
+        <div class="card">
+            <h1 style="font-size:1.5rem; margin-bottom:1rem;" data-i18n="btn_register">Register</h1>
+            <form id="register-form">
+                <div class="form-group">
+                    <label class="form-label" for="full_name">Full Name</label>
+                    <input type="text" id="full_name" class="form-control" required minlength="2" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" id="email" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="mobile_number">Mobile Number</label>
+                    <input type="tel" id="mobile_number" class="form-control" placeholder="+91..." />
+                </div>
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="state">State</label>
+                        <input type="text" id="state" class="form-control" placeholder="e.g. Telangana" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="district">District</label>
+                        <input type="text" id="district" class="form-control" placeholder="e.g. Warangal" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="account_type">Account Type</label>
+                    <select id="account_type" class="form-control">
+                        <option value="farmer">Farmer</option>
+                        <option value="tractor_owner">Tractor Owner</option>
+                        <option value="buyer">Buyer</option>
+                        <option value="seller">Seller</option>
+                        <option value="dealer">Dealer</option>
+                        <option value="mechanic">Mechanic</option>
+                    </select>
+                </div>
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="password">Password</label>
+                        <input type="password" id="password" class="form-control" required minlength="8" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="confirm_password">Confirm Password</label>
+                        <input type="password" id="confirm_password" class="form-control" required minlength="8" />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="btn_register">Register</button>
+            </form>
+        </div>
+    </main>
+    <div id="app-footer"></div>
+    <script type="module">
+        import { renderNavbar } from "/frontend/js/components/navbar.js";
+        import { renderFooter } from "/frontend/js/components/footer.js";
+        import { getSupabase } from "/frontend/js/core/supabase.js";
+        import { apiRequest } from "/frontend/js/core/api.js";
+        import { getLanguage } from "/frontend/js/localization/i18n.js";
+        import { showToast } from "/frontend/js/components/toast.js";
+
+        await renderNavbar("register");
+        renderFooter();
+
+        document.getElementById("register-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const password = document.getElementById("password").value;
+            const confirm = document.getElementById("confirm_password").value;
+            if (password !== confirm) {
+                showToast("Passwords do not match.", "error");
+                return;
+            }
+            const sb = getSupabase();
+            if (!sb) {
+                showToast("Supabase is not configured in frontend/js/core/config.js", "error");
+                return;
+            }
+            const email = document.getElementById("email").value.trim();
+            const { data, error } = await sb.auth.signUp({ email, password });
+            if (error) {
+                showToast(error.message, "error");
+                return;
+            }
+            if (data?.session) {
+                try {
+                    await apiRequest("/auth/complete-profile", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            full_name: document.getElementById("full_name").value.trim(),
+                            email,
+                            mobile_number: document.getElementById("mobile_number").value.trim() || null,
+                            password,
+                            state: document.getElementById("state").value.trim(),
+                            district: document.getElementById("district").value.trim(),
+                            preferred_language: getLanguage(),
+                            account_types: [document.getElementById("account_type").value],
+                        }),
+                    });
+                } catch (err) {
+                    console.warn("Profile sync:", err.message);
+                }
+                window.location.href = "/frontend/dashboards/user/index.html";
+            } else {
+                showToast("Registration successful! Please check your email to verify.", "success");
+            }
+        });
+    </script>
+</body>
+</html>

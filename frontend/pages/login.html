@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login — TractorHub</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="app-navbar"></div>
+    <main class="container section" style="max-width:460px;">
+        <div class="card">
+            <h1 style="font-size:1.5rem; margin-bottom:1rem;" data-i18n="btn_login">Login</h1>
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" id="email" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="btn_login">Login</button>
+            </form>
+            <p style="margin-top:1rem; font-size:0.9rem; text-align:center;">
+                Don't have an account? <a href="/frontend/pages/register.html">Register</a>
+            </p>
+        </div>
+    </main>
+    <div id="app-footer"></div>
+    <script type="module">
+        import { renderNavbar } from "/frontend/js/components/navbar.js";
+        import { renderFooter } from "/frontend/js/components/footer.js";
+        import { getSupabase } from "/frontend/js/core/supabase.js";
+        import { showToast } from "/frontend/js/components/toast.js";
+
+        await renderNavbar("login");
+        renderFooter();
+
+        document.getElementById("login-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const sb = getSupabase();
+            if (!sb) {
+                showToast("Supabase is not configured in frontend/js/core/config.js", "error");
+                return;
+            }
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const { error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) {
+                showToast(error.message, "error");
+                return;
+            }
+            showToast("Logged in successfully!", "success");
+            window.location.href = "/frontend/dashboards/user/index.html";
+        });
+    </script>
+</body>
+</html>

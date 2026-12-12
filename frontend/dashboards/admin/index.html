@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard — TractorHub</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="app-navbar"></div>
+    <main class="container section">
+        <h1 class="section-title" style="margin-bottom:1.5rem;">Administrator Dashboard</h1>
+        <div id="admin-stats" class="grid grid-4"><div class="loading-state">Verifying admin access...</div></div>
+    </main>
+    <div id="app-footer"></div>
+    <script type="module">
+        import { renderNavbar } from "/frontend/js/components/navbar.js";
+        import { renderFooter } from "/frontend/js/components/footer.js";
+        import { apiRequest } from "/frontend/js/core/api.js";
+
+        await renderNavbar("admin");
+        renderFooter();
+
+        const el = document.getElementById("admin-stats");
+        try {
+            const s = await apiRequest("/admin/stats");
+            el.innerHTML = `
+                <div class="card"><strong>Total Users</strong><div style="font-size:1.75rem; font-weight:700;">${s.total_users}</div></div>
+                <div class="card"><strong>Active Listings</strong><div style="font-size:1.75rem; font-weight:700;">${s.active_tractor_listings}</div></div>
+                <div class="card"><strong>Dealers</strong><div style="font-size:1.75rem; font-weight:700;">${s.total_dealers}</div></div>
+                <div class="card"><strong>Pending Reports</strong><div style="font-size:1.75rem; font-weight:700;">${s.pending_reports}</div></div>
+            `;
+        } catch (err) {
+            el.innerHTML = `<div class="error-state">Admin access required: ${err.message}</div>`;
+        }
+    </script>
+</body>
+</html>

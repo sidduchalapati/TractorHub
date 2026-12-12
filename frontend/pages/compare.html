@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Compare Tractors — TractorHub</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="app-navbar"></div>
+    <main class="container section">
+        <h1 class="section-title" style="margin-bottom:1rem;">Compare Tractors (Up to 3)</h1>
+        <div class="card" style="margin-bottom:1.5rem;">
+            <div class="grid grid-3">
+                <select id="sel-1" class="form-control"><option value="">Select Tractor 1</option></select>
+                <select id="sel-2" class="form-control"><option value="">Select Tractor 2</option></select>
+                <select id="sel-3" class="form-control"><option value="">Select Tractor 3 (Optional)</option></select>
+            </div>
+            <button id="btn-compare" class="btn btn-primary" style="margin-top:1rem;">Compare Now</button>
+        </div>
+        <div id="compare-result"></div>
+    </main>
+    <div id="app-footer"></div>
+    <script type="module">
+        import { renderNavbar } from "/frontend/js/components/navbar.js";
+        import { renderFooter } from "/frontend/js/components/footer.js";
+        import { apiRequest } from "/frontend/js/core/api.js";
+        import { showToast } from "/frontend/js/components/toast.js";
+
+        await renderNavbar("compare");
+        renderFooter();
+
+        const selects = [document.getElementById("sel-1"), document.getElementById("sel-2"), document.getElementById("sel-3")];
+        try {
+            const res = await apiRequest("/tractors/models?page_size=50");
+            res.items.forEach((m) => {
+                selects.forEach((s) => {
+                    const opt = document.createElement("option");
+                    opt.value = m.id;
+                    opt.textContent = `${m.name} (${m.horsepower} HP)`;
+                    s.appendChild(opt);
+                });
+            });
+        } catch {}
+
+        document.getElementById("btn-compare").addEventListener("click", async () => {
+            const ids = selects.map((s) => s.value).filter(Boolean);
+            if (ids.length < 2) {
+                showToast("Select at least 2 tractors to compare.", "error");
+                return;
+            }
+            const res = await apiRequest(`/tractors/compare?ids=${ids.join(",")}`);
+            const models = res.models || [];
+            document.getElementById("compare-result").innerHTML = `
+                <div class="card" style="overflow-x:auto;">
+                    <table style="width:100%; border-collapse:collapse; text-align:left;">
+                        <thead>
+                            <tr style="border-bottom:2px solid var(--border-color);">
+                                <th style="padding:0.75rem;">Specification</th>
+                                ${models.map((m) => `<th style="padding:0.75rem;">${m.name}</th>`).join("")}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom:1px solid var(--border-color);">
+                                <td style="padding:0.75rem;"><strong>Horsepower</strong></td>
+                                ${models.map((m) => `<td style="padding:0.75rem;">${m.horsepower} HP</td>`).join("")}
+                            </tr>
+                            <tr style="border-bottom:1px solid var(--border-color);">
+                                <td style="padding:0.75rem;"><strong>Drive Type</strong></td>
+                                ${models.map((m) => `<td style="padding:0.75rem;">${m.drive_type}</td>`).join("")}
+                            </tr>
+                            <tr style="border-bottom:1px solid var(--border-color);">
+                                <td style="padding:0.75rem;"><strong>Engine Capacity</strong></td>
+                                ${models.map((m) => `<td style="padding:0.75rem;">${m.engine_capacity_cc || "N/A"} cc</td>`).join("")}
+                            </tr>
+                            <tr>
+                                <td style="padding:0.75rem;"><strong>Lifting Capacity</strong></td>
+                                ${models.map((m) => `<td style="padding:0.75rem;">${m.lifting_capacity_kg || "N/A"} kg</td>`).join("")}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>`;
+        });
+    </script>
+</body>
+</html>

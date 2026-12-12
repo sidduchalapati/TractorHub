@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tractor Marketplace — TractorHub</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="app-navbar"></div>
+    <main class="container section">
+        <div class="section-header">
+            <h1 class="section-title">Tractor Buy &amp; Sell Marketplace</h1>
+        </div>
+        <div id="listings-grid" class="grid grid-3"><div class="loading-state">Loading...</div></div>
+    </main>
+    <div id="app-footer"></div>
+    <script type="module">
+        import { renderNavbar } from "/frontend/js/components/navbar.js";
+        import { renderFooter } from "/frontend/js/components/footer.js";
+        import { apiRequest } from "/frontend/js/core/api.js";
+
+        await renderNavbar("marketplace");
+        renderFooter();
+
+        const el = document.getElementById("listings-grid");
+        try {
+            const res = await apiRequest("/listings");
+            if (!res.items.length) {
+                el.innerHTML = `<div class="empty-state">No active tractor listings yet.</div>`;
+            } else {
+                el.innerHTML = res.items.map((l) => `
+                    <div class="card">
+                        <span class="badge">${l.listing_type.toUpperCase()} &bull; ${l.condition}</span>
+                        <h3 style="margin-top:0.5rem;">${l.title}</h3>
+                        <p style="font-size:0.88rem; color:var(--text-muted);">${l.district}, ${l.state}</p>
+                        <div style="font-weight:700; color:var(--primary); margin:0.5rem 0;">₹${Number(l.asking_price_inr).toLocaleString("en-IN")}</div>
+                    </div>`).join("");
+            }
+        } catch {
+            el.innerHTML = `<div class="error-state">Could not load listings.</div>`;
+        }
+    </script>
+</body>
+</html>

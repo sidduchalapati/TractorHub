@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculators & Tools — TractorHub</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="app-navbar"></div>
+    <main class="container section">
+        <h1 class="section-title" style="margin-bottom:1.5rem;" data-i18n="calc_emi_title">Tractor EMI &amp; Cost Calculators</h1>
+        <div class="grid grid-2">
+            <div class="card">
+                <h2 style="font-size:1.2rem; margin-bottom:1rem;">Tractor EMI Calculator</h2>
+                <form id="emi-form">
+                    <div class="form-group">
+                        <label class="form-label">Loan Principal (₹)</label>
+                        <input type="number" id="emi-principal" class="form-control" value="500000" min="10000" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Annual Interest Rate (%)</label>
+                        <input type="number" id="emi-rate" class="form-control" value="10.5" step="0.1" min="0" max="50" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Loan Duration (Months)</label>
+                        <input type="number" id="emi-months" class="form-control" value="48" min="1" max="120" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary">Calculate EMI</button>
+                </form>
+                <div id="emi-result" style="margin-top:1.25rem;"></div>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.75rem;" data-i18n="calc_estimate_note">
+                    Results are estimates only. Actual financing terms depend on the lender.
+                </p>
+            </div>
+
+            <div class="card">
+                <h2 style="font-size:1.2rem; margin-bottom:1rem;">Tractor Running-Cost Calculator</h2>
+                <form id="cost-form">
+                    <div class="form-group">
+                        <label class="form-label">Fuel Consumption (Liters / Hour)</label>
+                        <input type="number" id="cost-lph" class="form-control" value="4.5" step="0.1" min="0.5" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Diesel Price (₹ / Liter)</label>
+                        <input type="number" id="cost-diesel" class="form-control" value="95" step="0.5" min="10" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Usage Hours / Year</label>
+                        <input type="number" id="cost-hours" class="form-control" value="800" min="1" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Annual Maintenance (₹)</label>
+                        <input type="number" id="cost-maint" class="form-control" value="25000" min="0" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary">Calculate Running Cost</button>
+                </form>
+                <div id="cost-result" style="margin-top:1.25rem;"></div>
+            </div>
+        </div>
+    </main>
+    <div id="app-footer"></div>
+    <script type="module">
+        import { renderNavbar } from "/frontend/js/components/navbar.js";
+        import { renderFooter } from "/frontend/js/components/footer.js";
+        import { apiRequest } from "/frontend/js/core/api.js";
+        import { showToast } from "/frontend/js/components/toast.js";
+
+        await renderNavbar("calculators");
+        renderFooter();
+
+        document.getElementById("emi-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            try {
+                const res = await apiRequest("/calculators/emi", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        principal_inr: Number(document.getElementById("emi-principal").value),
+                        annual_interest_rate: Number(document.getElementById("emi-rate").value),
+                        tenure_months: Number(document.getElementById("emi-months").value),
+                    }),
+                });
+                document.getElementById("emi-result").innerHTML = `
+                    <div class="card" style="background:var(--primary-light);">
+                        <div><strong>Monthly EMI:</strong> ₹${res.monthly_emi_inr.toLocaleString("en-IN")}</div>
+                        <div><strong>Total Interest:</strong> ₹${res.total_interest_inr.toLocaleString("en-IN")}</div>
+                        <div><strong>Total Repayment:</strong> ₹${res.total_repayment_inr.toLocaleString("en-IN")}</div>
+                    </div>`;
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        });
+
+        document.getElementById("cost-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            try {
+                const res = await apiRequest("/calculators/running-cost", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        fuel_consumption_liters_per_hour: Number(document.getElementById("cost-lph").value),
+                        diesel_price_per_liter_inr: Number(document.getElementById("cost-diesel").value),
+                        hours_per_year: Number(document.getElementById("cost-hours").value),
+                        annual_maintenance_inr: Number(document.getElementById("cost-maint").value),
+                    }),
+                });
+                document.getElementById("cost-result").innerHTML = `
+                    <div class="card" style="background:var(--primary-light);">
+                        <div><strong>Total Annual Cost:</strong> ₹${res.total_annual_cost_inr.toLocaleString("en-IN")}</div>
+                        <div><strong>Cost Per Hour:</strong> ₹${res.total_cost_per_hour_inr.toLocaleString("en-IN")}</div>
+                    </div>`;
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        });
+    </script>
+</body>
+</html>

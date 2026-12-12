@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tractor Details — TractorHub</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="app-navbar"></div>
+    <main class="container section">
+        <div id="detail-container"><div class="loading-state">Loading...</div></div>
+    </main>
+    <div id="app-footer"></div>
+    <script type="module">
+        import { renderNavbar } from "/frontend/js/components/navbar.js";
+        import { renderFooter } from "/frontend/js/components/footer.js";
+        import { apiRequest } from "/frontend/js/core/api.js";
+
+        await renderNavbar("tractors");
+        renderFooter();
+
+        const id = new URLSearchParams(window.location.search).get("id");
+        const el = document.getElementById("detail-container");
+        if (!id) {
+            el.innerHTML = `<div class="error-state">No tractor model ID provided.</div>`;
+        } else {
+            try {
+                const m = await apiRequest(`/tractors/models/${id}`);
+                el.innerHTML = `
+                    <div class="card">
+                        <span class="badge">${m.brands?.name || ""} &bull; ${m.horsepower} HP &bull; ${m.drive_type}</span>
+                        <h1 style="margin-top:0.6rem;">${m.name}</h1>
+                        <p style="color:var(--text-muted); margin:0.5rem 0 1rem;">${m.summary || ""}</p>
+                        <div class="grid grid-3" style="margin-top:1rem;">
+                            <div><strong>Engine Capacity:</strong> ${m.engine_capacity_cc ? m.engine_capacity_cc + " cc" : "N/A"}</div>
+                            <div><strong>Transmission:</strong> ${m.transmission_type || "N/A"}</div>
+                            <div><strong>Lifting Capacity:</strong> ${m.lifting_capacity_kg ? m.lifting_capacity_kg + " kg" : "N/A"}</div>
+                            <div><strong>Spec Status:</strong> ${m.spec_verified ? "Verified" : "Reference Entry"}</div>
+                            <div><strong>Source:</strong> ${m.spec_source || "N/A"}</div>
+                        </div>
+                        <div style="margin-top:1.5rem;">
+                            <a href="/frontend/pages/compare.html?ids=${m.id}" class="btn btn-primary btn-sm">Add to Compare</a>
+                        </div>
+                    </div>`;
+            } catch {
+                el.innerHTML = `<div class="error-state">Could not load tractor details.</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

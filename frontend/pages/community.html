@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tractor Community — TractorHub</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="app-navbar"></div>
+    <main class="container section">
+        <h1 class="section-title" style="margin-bottom:1rem;">Tractor Community</h1>
+        <div id="posts-list" class="grid"><div class="loading-state">Loading...</div></div>
+    </main>
+    <div id="app-footer"></div>
+    <script type="module">
+        import { renderNavbar } from "/frontend/js/components/navbar.js";
+        import { renderFooter } from "/frontend/js/components/footer.js";
+        import { apiRequest } from "/frontend/js/core/api.js";
+
+        await renderNavbar("community");
+        renderFooter();
+
+        const el = document.getElementById("posts-list");
+        try {
+            const res = await apiRequest("/community/posts");
+            if (!res.items.length) {
+                el.innerHTML = `<div class="empty-state">No community posts yet.</div>`;
+            } else {
+                el.innerHTML = res.items.map((p) => `
+                    <div class="card">
+                        <span class="badge">${p.category}</span>
+                        <h3 style="margin-top:0.4rem;">${p.title}</h3>
+                        <p style="color:var(--text-muted); margin-top:0.35rem;">${p.content}</p>
+                    </div>`).join("");
+            }
+        } catch {
+            el.innerHTML = `<div class="error-state">Could not load community posts.</div>`;
+        }
+    </script>
+</body>
+</html>
